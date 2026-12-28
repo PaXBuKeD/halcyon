@@ -1,6 +1,6 @@
 // หน้ารวมเว็บของ The Halcyon Chronicles ล็อกอินร่วมกับทุกเว็บ (hd_token) ผ่าน Worker ของ halcyon-desk
-import { GROUPS, DESK } from './links.js?v=1';
-import { ICON } from './icons.js?v=1';
+import { GROUPS, DESK } from './links.js?v=2';
+import { ICON } from './icons.js?v=2';
 const API = 'https://halcyon-desk.momlalalove.workers.dev', $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const get = (s, k) => { try { return s.getItem(k); } catch { return null; } }, set = (s, k, v) => { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch { /* เบราว์เซอร์ไม่ให้เก็บ */ } };

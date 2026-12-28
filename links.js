@@ -15,6 +15,7 @@ export const GROUPS = [
     ['คุมมอน', 'Stat และคำสั่งของมอนระหว่างสู้', DM + '#run', 'crossed-swords', 'combat initiative'],
     ['ค้นหารวม', 'Spell, Magic Item, มอน และกฎ', DM + '#find', 'magnifying-glass', 'หา'],
     ['สุ่มรางวัล ชื่อ เต๋า', 'รางวัลตาม Tier และชื่อ NPC', DM + '#roll', 'dice-twenty-faces-twenty', 'random npc'],
+    ['สมุดบันทึก DM', 'จด NPC, Faction และเรื่องที่เพิ่มในโลก', DM + 'notes/', 'open-book', 'npc faction organization โน้ต lore จด'],
     ['ตรวจ Rebuild', 'คำขอจากเว็บ และบันทึกจาก Ticket', DM + 'rebuild/', 'backward-time', '', 'rebuild'],
     ['เปิดโพสต์ตัวละคร', 'ให้ Tally เปิดโพสต์ให้ตัวละครที่ตรวจผ่าน', DM + 'post/', 'talk', 'forum'],
   ], more: [['D01 รันภารกิจ', N('429924cae7f881c5bfebdf992b00c358')], ['D02 รางวัลและของจากภารกิจ', N('429924cae7f881f08f62f6b9a82248d9')], ['D03 ตรวจ Sheet', N('429924cae7f881a99acef210f9908815')], ['D04 DM Reward', N('429924cae7f8810ebc25fea52a556670')], ['กฎแคมเปญฉบับย่อ', DM + '#camp']] },
