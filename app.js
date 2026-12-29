@@ -5,7 +5,7 @@ const API = 'https://halcyon-desk.momlalalove.workers.dev', $ = s => document.qu
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const get = (s, k) => { try { return s.getItem(k); } catch { return null; } }, set = (s, k, v) => { try { v == null ? s.removeItem(k) : s.setItem(k, v); } catch { /* เบราว์เซอร์ไม่ให้เก็บ */ } };
 const icon = n => `<span class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="${ICON[n]}"/></svg></span>`;
-let me = null, count = 0, note = '';
+let me = null, count = 0, note = '', wait = false;
 
 async function call(path) {
   const r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + get(localStorage, 'hd_token') } }), j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
@@ -20,7 +20,7 @@ async function call(path) {
 function login() { const n = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); set(sessionStorage, 'hub_n', n); location.href = `${API}/auth/login?n=${n}&to=hub`; }
 
 function drawWho() {
-  $('#who').innerHTML = me ? `${/^https:/.test(me.avatar || '') ? `<img src="${esc(me.avatar)}" alt="">` : ''}<span>${esc(me.name)}</span><button id="out">ออก</button>` : `${note ? `<span role="alert">${esc(note)}</span>` : ''}<button id="in">เข้าสู่ระบบด้วย Discord</button>`;
+  $('#who').innerHTML = me ? `${/^https:/.test(me.avatar || '') ? `<img src="${esc(me.avatar)}" alt="">` : ''}<span>${esc(me.name)}</span><button id="out">ออก</button>` : wait ? '<span>กำลังโหลดบัญชี…</span>' : `${note ? `<span role="alert">${esc(note)}</span>` : ''}<button id="in">เข้าสู่ระบบด้วย Discord</button>`;
   $('#in')?.addEventListener('click', login); $('#out')?.addEventListener('click', () => { set(localStorage, 'hd_token', null); location.reload(); });
 }
 function draw() {
@@ -48,10 +48,11 @@ async function drawBases(list) {
 }
 $('#q').addEventListener('input', draw);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) $('#list a.tl, #list li a, #list .more a')?.click(); });
-drawWho(); draw();
-if (get(localStorage, 'hd_token')) (async () => {
-  try { me = (await call('/me')).user; } catch { note = 'เชื่อมต่อระบบไม่ได้ ลองโหลดหน้าใหม่'; return drawWho(); }
-  if (!me) { set(localStorage, 'hd_token', null); return; }
+wait = !!get(localStorage, 'hd_token'); drawWho(); draw();
+if (wait) (async () => {
+  try { me = (await call('/me')).user; } catch { wait = false; note = 'เชื่อมต่อระบบไม่ได้ ลองโหลดหน้าใหม่'; return drawWho(); }
+  wait = false;
+  if (!me) { set(localStorage, 'hd_token', null); return drawWho(); }
   drawWho(); draw(); call('/chars').then(j => { drawMine(j.list); drawBases(j.list); }).catch(() => {});
   if (me.dm) call('/rebuilds').then(j => { count = j.list.length; draw(); }).catch(() => {});
 })();
