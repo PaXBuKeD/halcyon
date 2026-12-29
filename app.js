@@ -42,7 +42,7 @@ $('#q').addEventListener('input', draw);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) $('#list a.tl, #list li a, #list .more a')?.click(); });
 drawWho(); draw();
 if (get(localStorage, 'hd_token')) (async () => {
-  try { me = (await call('/me')).user; } catch { return; }
+  try { me = (await call('/me')).user; } catch { note = 'เชื่อมต่อระบบไม่ได้ ลองโหลดหน้าใหม่'; return drawWho(); }
   if (!me) { set(localStorage, 'hd_token', null); return; }
   drawWho(); draw(); call('/chars').then(j => drawMine(j.list)).catch(() => {});
   if (me.dm) call('/rebuilds').then(j => { count = j.list.length; draw(); }).catch(() => {});
