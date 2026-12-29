@@ -38,12 +38,20 @@ function drawMine(list) {
   box.innerHTML = `<h2>ตัวละครของฉัน</h2>${l.length ? `<div class="chars">${l.map(c => `<a href="${DESK}#/c/${esc(c.thread)}">${/^https:/.test(c.img || '') ? `<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">` : ''}<span><b>${esc(c.name)}</b><small>${esc(c.cls || '')}</small></span></a>`).join('')}</div>` : '<p>ยังไม่มีตัวละครที่ผูกกับบัญชี Discord นี้ เริ่มได้ที่ Character Builder</p>'}`;
   box.querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.remove()));
 }
+// ฐานของฉัน: ระบบของ Halcyon Bastion แยกจากเว็บอื่น จึงหาจาก ID ของตัวละครที่เป็นของบัญชีนี้ (ฐานเก่าไม่มี ID ใช้ชื่อแทน)
+const HB = 'https://halcyon-bastion.momlalalove.workers.dev', BASTION = 'https://paxbuked.github.io/halcyon-bastion/';
+async function drawBases(list) {
+  const own = list.filter(c => c.mine && c.thread), ids = new Set(own.map(c => String(c.thread))), names = new Set(own.map(c => c.name)); if (!ids.size) return;
+  let all; try { const r = await fetch(HB + '/bastions'), j = await r.json(); if (!r.ok || !Array.isArray(j.list)) return; all = j.list; } catch { return; }
+  const l = all.map(b => [b, (b.members || []).filter(m => (m.cid ? ids.has(String(m.cid)) : names.has(m.char)))]).filter(x => x[1].length), box = $('#bases'); if (!l.length) return;
+  box.hidden = false; box.innerHTML = `<h2>ฐานของฉัน</h2><div class="chars">${l.map(([b, m]) => `<a href="${BASTION}#/b/${encodeURIComponent(b.id)}">${icon('castle')}<span><b>${esc(b.name)}</b><small>${esc(m.map(x => x.char).join(', '))}${b.location ? ' · ' + esc(String(b.location).split(' (')[0]) : ''}</small></span></a>`).join('')}</div>`;
+}
 $('#q').addEventListener('input', draw);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) $('#list a.tl, #list li a, #list .more a')?.click(); });
 drawWho(); draw();
 if (get(localStorage, 'hd_token')) (async () => {
   try { me = (await call('/me')).user; } catch { note = 'เชื่อมต่อระบบไม่ได้ ลองโหลดหน้าใหม่'; return drawWho(); }
   if (!me) { set(localStorage, 'hd_token', null); return; }
-  drawWho(); draw(); call('/chars').then(j => drawMine(j.list)).catch(() => {});
+  drawWho(); draw(); call('/chars').then(j => { drawMine(j.list); drawBases(j.list); }).catch(() => {});
   if (me.dm) call('/rebuilds').then(j => { count = j.list.length; draw(); }).catch(() => {});
 })();
